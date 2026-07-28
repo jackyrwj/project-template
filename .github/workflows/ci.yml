@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # TODO: 替换为你的测试命令
+      - name: Run tests
+        run: node --test tests/*.js
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # TODO: 替换为你的 lint 命令（ESLint、Prettier 等）
+      - name: Check JavaScript syntax
+        run: |
+          find src tests -type f -name '*.js' -print0 \
+            | xargs -0 -n1 node --check
+
+      - name: Check whitespace errors
+        run: |
+          set -uo pipefail
+          base='${{ github.event.pull_request.base.sha || github.event.before }}'
+          zero='0000000000000000000000000000000000000000'
+
+          if [ -z "$base" ] || [ "$base" = "$zero" ]; then
+            echo "无可比对的基准提交（新分支首推），跳过"
+            exit 0
+          fi
+          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "基准提交 ${base} 不在检出的历史中，跳过"
+            exit 0
+          fi
+
+          git diff --check "$base" HEAD
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # TODO: 替换为你的构建验证步骤
+      - name: Validate project files
+        run: |
+          echo "请替换此步骤为实际的构建或文件校验命令"

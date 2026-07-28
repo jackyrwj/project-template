@@ -1,0 +1,58 @@
+name: Release
+
+# semantic-release：推到 main 后全自动发版。
+#
+# 版本号规则：fix: → patch，feat: → minor，feat!: / BREAKING CHANGE → major
+# 不触发发版的前缀：ci: / chore: / docs: / test: / refactor: / style:
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: node --test tests/*.js
+
+      # TODO: 如果有构建步骤，在这里添加
+      - name: Validate project files
+        run: |
+          echo "请替换此步骤为实际的文件校验命令"
+
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f .ci/prepare-release.sh ]; then
+            chmod +x .ci/prepare-release.sh
+          fi
+          npx -y \
+            -p semantic-release@24 \
+            -p @semantic-release/changelog@6 \
+            -p @semantic-release/exec@6 \
+            -p @semantic-release/git@10 \
+            -p conventional-changelog-conventionalcommits@8 \
+            semantic-release

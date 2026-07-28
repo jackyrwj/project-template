@@ -1,0 +1,13 @@
+.claude/
+.DS_Store
+node_modules/
+.worktrees/
+
+# 构建产物
+dist/
+build/
+
+# 环境变量（禁止提交）
+.env
+.env.local
+.env.*.local
